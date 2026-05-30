@@ -6,6 +6,7 @@ import RegisterPatient from './screens/RegisterPatient';
 import VerifyAppointment from './screens/VerifyAppointment';
 import Billing from './screens/Billing';
 import AssignOffice from './screens/AssignOffice';
+import Settlement from './screens/Settlement';
 import Layout from './components/Layout';
 
 // Módulo Médico
@@ -41,6 +42,7 @@ function App() {
       {currentScreen === 'verify' && <VerifyAppointment setCurrentScreen={setCurrentScreen} />}
       {currentScreen === 'billing' && <Billing setCurrentScreen={setCurrentScreen} />}
       {currentScreen === 'assign' && <AssignOffice setCurrentScreen={setCurrentScreen} />}
+      {currentScreen === 'settlement' && <Settlement setCurrentScreen={setCurrentScreen} />}
     </Layout>
   );
 }

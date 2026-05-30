@@ -7,7 +7,7 @@ export default function Dashboard({ setCurrentScreen }) {
     { icon: UserPlus, title: 'Registrar Paciente', desc: 'Añadir datos de un nuevo paciente', color: 'text-emerald-600', bg: 'bg-emerald-50', screen: 'register' },
     { icon: CalendarCheck, title: 'Verificar Turno', desc: 'Validar detalles de un turno existente', color: 'text-amber-600', bg: 'bg-amber-50', screen: 'verify' },
     { icon: DoorOpen, title: 'Asignar Consultorio', desc: 'Asignar consultorio disponible a un médico', color: 'text-purple-600', bg: 'bg-purple-50', screen: 'assign' },
-    { icon: CreditCard, title: 'Liquidar Honorarios', desc: 'Administrar y procesar los pagos', color: 'text-rose-600', bg: 'bg-rose-50', screen: 'dashboard' },
+    { icon: CreditCard, title: 'Liquidar Honorarios', desc: 'Administrar y procesar los pagos', color: 'text-rose-600', bg: 'bg-rose-50', screen: 'settlement' },
   ];
 
   const metrics = [
