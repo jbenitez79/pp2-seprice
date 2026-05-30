@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Paciente {
+  id_paciente Int                @id @default(autoincrement())
+  dni         String             @unique
+  nombre      String
+  apellido    String
+  reservas    ReservaDeTurno[]
+}
+
+model ReservaDeTurno {
+  id_reserva  Int               @id @default(autoincrement())
+  id_paciente Int
+  paciente    Paciente          @relation(fields: [id_paciente], references: [id_paciente])
+  fecha_hora  DateTime
+  estado      String            @default("PENDIENTE") // PENDIENTE, CONFIRMADO, CANCELADO
+  detalles    DetalleDeReserva?
+  es_sobreturno Boolean         @default(false)
+}
+
+model DetalleDeReserva {
+  id_detalle  Int            @id @default(autoincrement())
+  id_reserva  Int            @unique
+  reserva     ReservaDeTurno @relation(fields: [id_reserva], references: [id_reserva])
+  especialidad String        // GENERAL, FISIO_KINESIOLOGIA, SALUD_MENTAL
+  duracion_min Int
+}

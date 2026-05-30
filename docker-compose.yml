@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # 1. Servicio de Base de Datos
+  db:
+    image: postgres:15-alpine
+    container_name: seprise-db
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: seprise_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./script_db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - seprise-network
+
+  # 2. Servicio de Backend (API)
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: seprise-api
+    restart: always
+    ports:
+      - "4000:4000"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - DB_NAME=seprise_db
+      - PORT=4000
+    depends_on:
+      - db
+    networks:
+      - seprise-network
+
+  # 3. Servicio de Frontend (Client)
+  client:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=http://localhost:4000
+    container_name: seprise-client
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    networks:
+      - seprise-network
+
+# Configuración de volumen para la persistencia de datos
+volumes:
+  pgdata:
+
+# Configuración de red interna
+networks:
+  seprise-network:
+    driver: bridge
