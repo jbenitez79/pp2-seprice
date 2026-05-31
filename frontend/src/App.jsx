@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import Login from './screens/Login';
 import Dashboard from './screens/Dashboard';
+import PatientDirectory from './screens/PatientDirectory';
+import Agenda from './screens/Agenda';
 import Reserve from './screens/Reserve';
 import RegisterPatient from './screens/RegisterPatient';
 import VerifyAppointment from './screens/VerifyAppointment';
@@ -37,6 +39,8 @@ function App() {
   return (
     <Layout setCurrentScreen={setCurrentScreen}>
       {currentScreen === 'dashboard' && <Dashboard setCurrentScreen={setCurrentScreen} />}
+      {currentScreen === 'patient_directory' && <PatientDirectory setCurrentScreen={setCurrentScreen} />}
+      {currentScreen === 'agenda' && <Agenda setCurrentScreen={setCurrentScreen} />}
       {currentScreen === 'reserve' && <Reserve setCurrentScreen={setCurrentScreen} />}
       {currentScreen === 'register' && <RegisterPatient setCurrentScreen={setCurrentScreen} />}
       {currentScreen === 'verify' && <VerifyAppointment setCurrentScreen={setCurrentScreen} />}

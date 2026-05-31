@@ -3,8 +3,15 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id       Int    @id @default(autoincrement())
+  email    String @unique
+  password String
+  rol      String // 'Administrador' o 'Doctor'
 }
 
 model Paciente {
@@ -12,7 +19,11 @@ model Paciente {
   dni         String             @unique
   nombre      String
   apellido    String
+  telefono    String?
+  email       String?
+  obra_social String?
   reservas    ReservaDeTurno[]
+  atenciones  Atencion[]
 }
 
 model ReservaDeTurno {
@@ -20,9 +31,11 @@ model ReservaDeTurno {
   id_paciente Int
   paciente    Paciente          @relation(fields: [id_paciente], references: [id_paciente])
   fecha_hora  DateTime
-  estado      String            @default("PENDIENTE") // PENDIENTE, CONFIRMADO, CANCELADO
+  estado      String            @default("PENDIENTE") // PENDIENTE, CONFIRMADO, CANCELADO, ACREDITADO
   detalles    DetalleDeReserva?
   es_sobreturno Boolean         @default(false)
+  factura     Factura?
+  atencion    Atencion?
 }
 
 model DetalleDeReserva {
@@ -31,4 +44,33 @@ model DetalleDeReserva {
   reserva     ReservaDeTurno @relation(fields: [id_reserva], references: [id_reserva])
   especialidad String        // GENERAL, FISIO_KINESIOLOGIA, SALUD_MENTAL
   duracion_min Int
+}
+
+model Factura {
+  id_factura  Int            @id @default(autoincrement())
+  id_reserva  Int            @unique
+  reserva     ReservaDeTurno @relation(fields: [id_reserva], references: [id_reserva])
+  tipo        String         // PARTICULAR, OBRA_SOCIAL
+  monto_total Float
+  copago      Float
+}
+
+model Atencion {
+  id_atencion      Int            @id @default(autoincrement())
+  id_reserva       Int            @unique
+  reserva          ReservaDeTurno @relation(fields: [id_reserva], references: [id_reserva])
+  id_paciente      Int
+  paciente         Paciente       @relation(fields: [id_paciente], references: [id_paciente])
+  motivo_consulta  String?
+  examen_fisico    String?
+  diagnostico      String?
+  tratamiento      String?
+  estado_asistencia String        @default("Pendiente") // Atendido, Ausente, Pendiente
+}
+
+model Consultorio {
+  id          Int     @id @default(autoincrement())
+  nombre      String
+  estado      String  @default("Libre") // Libre, Ocupado
+  id_medico   Int?
 }

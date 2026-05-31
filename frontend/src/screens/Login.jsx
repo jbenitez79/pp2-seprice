@@ -1,7 +1,35 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { User, Lock, EyeOff } from 'lucide-react';
+import api from '../api/axios';
 
 export default function Login({ setCurrentScreen }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(null);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      const response = await api.post('/auth/login', { email, password });
+      const { token, user } = response.data;
+      
+      // Guardamos en localStorage
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
+
+      if (user.rol === 'Administrador') {
+        setCurrentScreen('dashboard');
+      } else if (user.rol === 'Doctor') {
+        setCurrentScreen('doctor_dashboard');
+      } else {
+        setError('Rol de usuario no reconocido.');
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Error al conectar con el servidor.');
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-sky-50 relative overflow-hidden">
       {/* Patrón de ondas de fondo (simulado con formas SVG absolutas para el prototipo) */}
@@ -23,15 +51,23 @@ export default function Login({ setCurrentScreen }) {
           <h2 className="text-lg font-medium text-slate-600 mt-6">Ingreso a la plataforma</h2>
         </div>
 
-        <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); setCurrentScreen('dashboard'); }}>
+        <form className="space-y-5" onSubmit={handleLogin}>
+          {error && (
+            <div className="bg-red-100 text-red-700 p-3 rounded-lg text-sm font-medium">
+              {error}
+            </div>
+          )}
           <div className="space-y-1.5">
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <User className="h-5 w-5 text-slate-400" />
               </div>
               <input
-                type="text"
-                placeholder="Usuario"
+                type="email"
+                placeholder="Email de Usuario"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
                 className="w-full pl-11 pr-4 py-3.5 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 font-medium"
               />
             </div>
@@ -45,6 +81,9 @@ export default function Login({ setCurrentScreen }) {
               <input
                 type="password"
                 placeholder="Contraseña"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
                 className="w-full pl-11 pr-11 py-3.5 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 font-medium"
               />
               <button type="button" className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 transition-colors">
@@ -55,19 +94,10 @@ export default function Login({ setCurrentScreen }) {
 
           <div className="flex flex-col gap-3 mt-6">
             <button
-              type="button"
-              onClick={() => setCurrentScreen('dashboard')}
+              type="submit"
               className="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-900/20 transition-all duration-200 hover:-translate-y-0.5"
             >
-              Entrar como Administrador
-            </button>
-            
-            <button
-              type="button"
-              onClick={() => setCurrentScreen('doctor_dashboard')}
-              className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-teal-600/20 transition-all duration-200 hover:-translate-y-0.5"
-            >
-              Entrar como Médico
+              Ingresar al Sistema
             </button>
           </div>
 

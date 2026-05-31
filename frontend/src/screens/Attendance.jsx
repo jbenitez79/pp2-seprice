@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ChevronLeft, Check, X } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ChevronLeft, Check, X, Bell } from 'lucide-react';
 
 export default function Attendance({ setCurrentScreen }) {
   const [appointments, setAppointments] = useState([
@@ -10,12 +10,31 @@ export default function Attendance({ setCurrentScreen }) {
     { id: 5, name: 'Roberto Díaz', time: '11:30 AM', dni: '18.999.000', age: 62, status: 'pending' },
   ]);
 
-  const handleStatusChange = (id, newStatus) => {
+  const [notification, setNotification] = useState(null);
+
+  const handleStatusChange = (id, newStatus, patientName) => {
     setAppointments(prev => prev.map(app => app.id === id ? { ...app, status: newStatus } : app));
+    
+    // Simular guardado en base de datos
+    const statusText = newStatus === 'attended' ? 'ATENDIDO' : 'AUSENTE';
+    setNotification(`Paciente ${patientName} marcado como ${statusText} exitosamente.`);
+    
+    // Auto ocultar notificacion
+    setTimeout(() => {
+      setNotification(null);
+    }, 4000);
   };
 
   return (
-    <div className="h-full flex flex-col max-w-6xl mx-auto">
+    <div className="h-full flex flex-col max-w-6xl mx-auto relative">
+      {/* Toast Notification (C 011) */}
+      {notification && (
+        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-50 bg-teal-800 text-white px-6 py-3 rounded-full shadow-lg shadow-teal-900/20 flex items-center gap-2 animate-in slide-in-from-top-4 fade-in">
+          <Bell className="w-4 h-4" />
+          <span className="font-bold text-sm">{notification}</span>
+        </div>
+      )}
+
       <div className="mb-6 flex items-center gap-4">
         <button 
           onClick={() => setCurrentScreen('doctor_dashboard')}
@@ -52,7 +71,7 @@ export default function Attendance({ setCurrentScreen }) {
                   <td className="py-5 px-6">
                     <div className="flex items-center justify-center gap-2">
                       <button 
-                        onClick={() => handleStatusChange(app.id, 'attended')}
+                        onClick={() => handleStatusChange(app.id, 'attended', app.name)}
                         className={`flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
                           app.status === 'attended' 
                             ? 'bg-teal-500 text-white shadow-md shadow-teal-500/20' 
@@ -62,7 +81,7 @@ export default function Attendance({ setCurrentScreen }) {
                         <Check className="w-4 h-4" /> Atendido
                       </button>
                       <button 
-                        onClick={() => handleStatusChange(app.id, 'absent')}
+                        onClick={() => handleStatusChange(app.id, 'absent', app.name)}
                         className={`flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
                           app.status === 'absent' 
                             ? 'bg-red-500 text-white shadow-md shadow-red-500/20' 

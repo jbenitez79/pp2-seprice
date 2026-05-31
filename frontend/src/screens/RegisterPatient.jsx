@@ -1,25 +1,56 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { User, CreditCard, Phone, Mail } from 'lucide-react';
+import api from '../api/axios';
 
 export default function RegisterPatient({ setCurrentScreen }) {
+  const [formData, setFormData] = useState({
+    nombre: '',
+    apellido: '',
+    dni: '',
+    telefono: '',
+    email: ''
+  });
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const res = await api.post('/pacientes', formData);
+      setSuccess(res.data.message || 'Paciente registrado exitosamente.');
+      // Opcional: Volver al dashboard después de un registro exitoso
+      setTimeout(() => setCurrentScreen('dashboard'), 2000);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Error al conectar con el servidor.');
+    }
+  };
+
   return (
     <div className="h-full flex flex-col lg:flex-row bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-      
-      {/* Columna Izquierda: Formulario de Registro */}
       <div className="flex-1 p-8 lg:p-12 overflow-y-auto">
         <div className="mb-8 border-b border-slate-100 pb-6">
           <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Administración - Registrar Paciente</h2>
           <p className="text-slate-500 font-medium mt-2">Completa la información para dar de alta al nuevo paciente.</p>
         </div>
 
-        <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); setCurrentScreen('dashboard'); }}>
+        <form className="space-y-6" onSubmit={handleSubmit}>
+          {error && <div className="bg-red-100 text-red-700 p-3 rounded-lg text-sm font-medium">{error}</div>}
+          {success && <div className="bg-green-100 text-green-700 p-3 rounded-lg text-sm font-medium">{success}</div>}
+          
           <div className="space-y-2">
             <label className="text-sm font-semibold text-slate-700 block">Nombre</label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <User className="h-5 w-5 text-slate-400" />
               </div>
-              <input type="text" placeholder="Ej. Juan" className="w-full pl-10 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all font-medium" />
+              <input type="text" name="nombre" value={formData.nombre} onChange={handleChange} required placeholder="Ej. Juan" className="w-full pl-10 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all font-medium" />
             </div>
           </div>
 
@@ -29,7 +60,7 @@ export default function RegisterPatient({ setCurrentScreen }) {
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <User className="h-5 w-5 text-slate-400" />
               </div>
-              <input type="text" placeholder="Ej. Pérez" className="w-full pl-10 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all font-medium" />
+              <input type="text" name="apellido" value={formData.apellido} onChange={handleChange} required placeholder="Ej. Pérez" className="w-full pl-10 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all font-medium" />
             </div>
           </div>
 
@@ -39,7 +70,7 @@ export default function RegisterPatient({ setCurrentScreen }) {
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <CreditCard className="h-5 w-5 text-slate-400" />
               </div>
-              <input type="text" placeholder="Ej. 12.345.678" className="w-full pl-10 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all font-medium" />
+              <input type="text" name="dni" value={formData.dni} onChange={handleChange} required placeholder="Ej. 12345678" className="w-full pl-10 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all font-medium" />
             </div>
           </div>
 
@@ -49,7 +80,7 @@ export default function RegisterPatient({ setCurrentScreen }) {
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <Phone className="h-5 w-5 text-slate-400" />
               </div>
-              <input type="text" placeholder="Ej. +54 9 11 1234-5678" className="w-full pl-10 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all font-medium" />
+              <input type="text" name="telefono" value={formData.telefono} onChange={handleChange} placeholder="Ej. +54 9 11 1234-5678" className="w-full pl-10 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all font-medium" />
             </div>
           </div>
 
@@ -59,11 +90,10 @@ export default function RegisterPatient({ setCurrentScreen }) {
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <Mail className="h-5 w-5 text-slate-400" />
               </div>
-              <input type="email" placeholder="Ej. juan.perez@email.com" className="w-full pl-10 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all font-medium" />
+              <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="Ej. juan.perez@email.com" className="w-full pl-10 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all font-medium" />
             </div>
           </div>
 
-          {/* Botones de Acción */}
           <div className="flex items-center gap-4 pt-6 mt-8">
             <button type="submit" className="flex-1 bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-900/20 transition-all duration-200 hover:-translate-y-0.5">
               Guardar Paciente
@@ -75,7 +105,6 @@ export default function RegisterPatient({ setCurrentScreen }) {
         </form>
       </div>
 
-      {/* Columna Derecha: Arte Visual */}
       <div className="hidden lg:flex w-2/5 relative overflow-hidden bg-sky-50 items-center justify-center p-12 border-l border-slate-100">
         <div className="absolute inset-0 z-0 opacity-40">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full text-sky-200 fill-current">
@@ -93,7 +122,6 @@ export default function RegisterPatient({ setCurrentScreen }) {
           <p className="text-lg font-bold text-slate-500 uppercase tracking-widest mt-2">Clínica de Salud</p>
         </div>
       </div>
-
     </div>
   );
 }

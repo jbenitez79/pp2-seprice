@@ -1,4 +1,4 @@
-version: '3.8'
+
 
 services:
   # 1. Servicio de Base de Datos
@@ -34,6 +34,7 @@ services:
       - DB_PASSWORD=${DB_PASSWORD:-postgres}
       - DB_NAME=seprise_db
       - PORT=4000
+      - DATABASE_URL=postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:${DB_PORT:-5432}/seprise_db?schema=public
     depends_on:
       - db
     networks:
